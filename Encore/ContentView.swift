@@ -12,17 +12,23 @@
 import SwiftUI
 
 struct ContentView: View {
+    @AppStorage("hasSeenOnboarding") private var hasSeenOnboarding = false
+
     var body: some View {
-        TabView {
-            Tab("Attended", systemImage: "checkmark.circle") {
-                ShowListView(status: .attended)
+        if hasSeenOnboarding {
+            TabView {
+                Tab("Attended", systemImage: "checkmark.circle") {
+                    ShowListView(status: .attended)
+                }
+                Tab("Upcoming", systemImage: "calendar") {
+                    ShowListView(status: .upcoming)
+                }
+                Tab("Stats", systemImage: "chart.bar") {
+                    StatsView()
+                }
             }
-            Tab("Upcoming", systemImage: "calendar") {
-                ShowListView(status: .upcoming)
-            }
-            Tab("Stats", systemImage: "chart.bar") {
-                StatsView()
-            }
+        } else {
+            OnboardingView(hasSeenOnboarding: $hasSeenOnboarding)
         }
     }
 }

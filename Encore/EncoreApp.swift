@@ -19,6 +19,11 @@ struct EncoreApp: App {
         WindowGroup {
             ContentView()
                 .environment(store)
+                .alert("Couldn't Save", isPresented: $store.saveFailed) {
+                    Button("OK") {}
+                } message: {
+                    Text("Your last change may not be there the next time you open Encore.")
+                }
         }
     }
 }

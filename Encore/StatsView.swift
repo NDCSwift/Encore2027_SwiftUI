@@ -36,10 +36,20 @@ struct StatsView: View {
 
     var body: some View {
         NavigationStack {
-            List {
-                LabeledContent("Shows attended", value: "\(attendedShows.count)")
-                LabeledContent("Upcoming", value: "\(store.filteredShows(status: .upcoming).count)")
-                LabeledContent("Average rating", value: averageRating)
+            Group {
+                if attendedShows.isEmpty {
+                    ContentUnavailableView(
+                        "No Stats Yet",
+                        systemImage: "chart.bar",
+                        description: Text("Mark a show attended and your stats start here.")
+                    )
+                } else {
+                    List {
+                        LabeledContent("Shows attended", value: "\(attendedShows.count)")
+                        LabeledContent("Upcoming", value: "\(store.filteredShows(status: .upcoming).count)")
+                        LabeledContent("Average rating", value: averageRating)
+                    }
+                }
             }
             .navigationTitle("Stats")
         }

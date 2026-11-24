@@ -15,6 +15,7 @@ import SwiftData
 @Observable
 class ShowStore {
     var shows: [Show] = []
+    var saveFailed = false
     let container: ModelContainer
     let context: ModelContext
 
@@ -32,6 +33,14 @@ class ShowStore {
         }
     }
 
+    func saveChanges() {
+        do {
+            try context.save()
+        } catch {
+            saveFailed = true
+        }
+    }
+
     func filteredShows(status: Show.Status) -> [Show] {
         shows.filter { show in
             show.status == status
@@ -46,37 +55,37 @@ class ShowStore {
 
     func add(show: Show) {
         context.insert(show)
-        try? context.save()
+        saveChanges()
         fetchShows()
     }
 
     func update(show: Show) {
-        try? context.save()
+        saveChanges()
         fetchShows()
     }
 
     func delete(show: Show) {
         context.delete(show)
-        try? context.save()
+        saveChanges()
         fetchShows()
     }
 
     func markAttended(show: Show, rating: Int) {
         show.status = .attended
         show.rating = rating
-        try? context.save()
+        saveChanges()
         fetchShows()
     }
 
     func addSong(title: String, show: Show) {
         show.setlist.append(title)
-        try? context.save()
+        saveChanges()
     }
 
     func deleteSong(title: String, show: Show) {
         if let index = show.setlist.firstIndex(of: title) {
             show.setlist.remove(at: index)
-            try? context.save()
+            saveChanges()
         }
     }
 

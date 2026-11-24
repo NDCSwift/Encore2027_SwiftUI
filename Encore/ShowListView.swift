@@ -29,6 +29,15 @@ struct ShowListView: View {
         }
     }
 
+    var emptyMessage: String {
+        switch status {
+        case .attended:
+            "Shows you've been to land here. Tap + to log one."
+        case .upcoming:
+            "Got tickets? Tap + to add the show."
+        }
+    }
+
     var body: some View {
         NavigationStack {
             List(matchingShows) { show in
@@ -62,6 +71,17 @@ struct ShowListView: View {
                     Button("Delete", systemImage: "trash", role: .destructive) {
                         store.delete(show: show)
                     }
+                }
+            }
+            .overlay {
+                if store.filteredShows(status: status).isEmpty {
+                    ContentUnavailableView(
+                        "No \(status.rawValue) Shows",
+                        systemImage: "music.note.list",
+                        description: Text(emptyMessage)
+                    )
+                } else if matchingShows.isEmpty {
+                    ContentUnavailableView.search(text: searchText)
                 }
             }
             .navigationTitle(status.rawValue)
