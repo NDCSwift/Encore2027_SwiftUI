@@ -37,17 +37,16 @@ struct ContentView: View {
     ]
 
     var body: some View {
-        List(shows) { show in
-            VStack(alignment: .leading) {
-                Text(show.artistName)
-                    .font(.headline)
-                Text(show.venueName + ", " + show.city)
+        TabView {
+            Tab("Attended", systemImage: "checkmark.circle") {
+                ShowListView(title: "Attended", shows: shows)
+            }
+            Tab("Upcoming", systemImage: "calendar") {
+                ShowListView(title: "Upcoming", shows: shows)
+            }
+            Tab("Stats", systemImage: "chart.bar") {
+                Text("Your stats will live here")
                     .foregroundStyle(.secondary)
-                Text(show.date, style: .date)
-                    .font(.caption)
-                Text(show.status.rawValue)
-                    .font(.caption)
-                    .foregroundStyle(.tint)
             }
         }
     }

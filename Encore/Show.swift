@@ -11,7 +11,7 @@
 
 import Foundation
 
-struct Show: Identifiable {
+struct Show: Identifiable, Hashable {
     let id = UUID()
     var artistName: String
     var venueName: String
