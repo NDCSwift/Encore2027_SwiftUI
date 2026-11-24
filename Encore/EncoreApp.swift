@@ -13,9 +13,12 @@ import SwiftUI
 
 @main
 struct EncoreApp: App {
+    @State private var store = ShowStore()
+
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .environment(store)
         }
     }
 }

@@ -12,37 +12,13 @@
 import SwiftUI
 
 struct ContentView: View {
-    let shows: [Show] = [
-        Show(
-            artistName: "Arctic Monkeys",
-            venueName: "Madison Square Garden",
-            city: "New York",
-            status: .attended,
-            date: Date.now.addingTimeInterval(-120 * 86_400)
-        ),
-        Show(
-            artistName: "Phoebe Bridgers",
-            venueName: "Red Rocks Amphitheatre",
-            city: "Morrison",
-            status: .attended,
-            date: Date.now.addingTimeInterval(-30 * 86_400)
-        ),
-        Show(
-            artistName: "Fleet Foxes",
-            venueName: "The Fillmore",
-            city: "San Francisco",
-            status: .upcoming,
-            date: Date.now.addingTimeInterval(21 * 86_400)
-        )
-    ]
-
     var body: some View {
         TabView {
             Tab("Attended", systemImage: "checkmark.circle") {
-                ShowListView(title: "Attended", shows: shows)
+                ShowListView(status: .attended)
             }
             Tab("Upcoming", systemImage: "calendar") {
-                ShowListView(title: "Upcoming", shows: shows)
+                ShowListView(status: .upcoming)
             }
             Tab("Stats", systemImage: "chart.bar") {
                 Text("Your stats will live here")
@@ -54,4 +30,5 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
+        .environment(ShowStore.preview)
 }

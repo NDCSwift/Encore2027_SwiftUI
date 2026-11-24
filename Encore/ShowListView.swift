@@ -12,12 +12,12 @@
 import SwiftUI
 
 struct ShowListView: View {
-    let title: String
-    let shows: [Show]
+    let status: Show.Status
+    @Environment(ShowStore.self) private var store
 
     var body: some View {
         NavigationStack {
-            List(shows) { show in
+            List(store.filteredShows(status: status)) { show in
                 NavigationLink(value: show) {
                     VStack(alignment: .leading) {
                         Text(show.artistName)
@@ -32,10 +32,15 @@ struct ShowListView: View {
                     }
                 }
             }
-            .navigationTitle(title)
+            .navigationTitle(status.rawValue)
             .navigationDestination(for: Show.self) { show in
                 ShowDetailView(show: show)
             }
         }
     }
+}
+
+#Preview {
+    ShowListView(status: .attended)
+        .environment(ShowStore.preview)
 }
