@@ -17,6 +17,8 @@ struct ShowDetailView: View {
     @State private var isEditing = false
     @State private var isMarkingAttended = false
     @State private var newSong = ""
+    @State private var isSharing = false
+    @State private var isPortrait = false
 
     var show: Show {
         if let latest = store.find(id: opened.id) {
@@ -88,6 +90,9 @@ struct ShowDetailView: View {
             Button("Edit") {
                 isEditing = true
             }
+            Button("Share", systemImage: "square.and.arrow.up") {
+                isSharing = true
+            }
         }
         .sheet(isPresented: $isEditing) {
             ShowFormView(show: show, isPresented: $isEditing)
@@ -95,6 +100,32 @@ struct ShowDetailView: View {
         .sheet(isPresented: $isMarkingAttended) {
             MarkAttendedView(show: show, isPresented: $isMarkingAttended)
         }
+        .sheet(isPresented: $isSharing) {
+            VStack(spacing: 20) {
+                Picker("Shape", selection: $isPortrait) {
+                    Text("Square").tag(false)
+                    Text("Portrait").tag(true)
+                }
+                .pickerStyle(.segmented)
+                if let stub = renderStub() {
+                    stub
+                        .resizable()
+                        .scaledToFit()
+                    ShareLink(item: stub, preview: SharePreview(show.artistName, image: stub))
+                        .buttonStyle(.borderedProminent)
+                }
+            }
+            .padding()
+        }
+    }
+
+    func renderStub() -> Image? {
+        let renderer = ImageRenderer(content: TicketStubView(show: show, isPortrait: isPortrait))
+        renderer.scale = 3
+        if let uiImage = renderer.uiImage {
+            return Image(uiImage: uiImage)
+        }
+        return nil
     }
 }
 

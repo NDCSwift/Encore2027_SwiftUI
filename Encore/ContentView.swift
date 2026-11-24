@@ -21,8 +21,7 @@ struct ContentView: View {
                 ShowListView(status: .upcoming)
             }
             Tab("Stats", systemImage: "chart.bar") {
-                Text("Your stats will live here")
-                    .foregroundStyle(.secondary)
+                StatsView()
             }
         }
     }
