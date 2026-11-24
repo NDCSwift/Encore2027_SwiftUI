@@ -15,6 +15,7 @@ struct ShowDetailView: View {
     let opened: Show
     @Environment(ShowStore.self) private var store
     @State private var isEditing = false
+    @State private var isMarkingAttended = false
 
     var show: Show {
         if let latest = store.find(id: opened.id) {
@@ -30,9 +31,17 @@ struct ShowDetailView: View {
             case .attended:
                 Label(show.status.rawValue, systemImage: "checkmark.seal.fill")
                     .foregroundStyle(.green)
+                if show.rating > 0 {
+                    StarRatingView(rating: .constant(show.rating))
+                        .allowsHitTesting(false)
+                }
             case .upcoming:
                 Label(show.status.rawValue, systemImage: "calendar")
                     .foregroundStyle(.orange)
+                Button("Mark Attended") {
+                    isMarkingAttended = true
+                }
+                .buttonStyle(.borderedProminent)
             }
             Text("\(show.venueName), \(show.city)")
                 .font(.title3)
@@ -53,6 +62,9 @@ struct ShowDetailView: View {
         }
         .sheet(isPresented: $isEditing) {
             ShowFormView(show: show, isPresented: $isEditing)
+        }
+        .sheet(isPresented: $isMarkingAttended) {
+            MarkAttendedView(show: show, isPresented: $isMarkingAttended)
         }
     }
 }

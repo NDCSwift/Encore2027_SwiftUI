@@ -32,6 +32,11 @@ struct ShowListView: View {
                             .foregroundStyle(.tint)
                     }
                 }
+                .swipeActions {
+                    Button("Delete", systemImage: "trash", role: .destructive) {
+                        store.delete(show: show)
+                    }
+                }
             }
             .navigationTitle(status.rawValue)
             .navigationDestination(for: Show.self) { show in

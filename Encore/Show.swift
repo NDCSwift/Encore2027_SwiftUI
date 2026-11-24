@@ -21,6 +21,7 @@ final class Show {
     var status: Status
     var date: Date
     var notes: String?
+    var rating = 0
     var createdAt = Date.now
 
     init(artistName: String, venueName: String, city: String, status: Status, date: Date) {

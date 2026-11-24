@@ -55,6 +55,19 @@ class ShowStore {
         fetchShows()
     }
 
+    func delete(show: Show) {
+        context.delete(show)
+        try? context.save()
+        fetchShows()
+    }
+
+    func markAttended(show: Show, rating: Int) {
+        show.status = .attended
+        show.rating = rating
+        try? context.save()
+        fetchShows()
+    }
+
     static let preview = makePreview()
 
     static func makePreview() -> ShowStore {
