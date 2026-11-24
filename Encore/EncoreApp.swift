@@ -13,7 +13,7 @@ import SwiftUI
 
 @main
 struct EncoreApp: App {
-    @State private var store = ShowStore()
+    @State private var store = ShowStore(inMemory: false)
 
     var body: some Scene {
         WindowGroup {

@@ -10,32 +10,27 @@
     
 
 import SwiftUI
+import SwiftData
 
 @Observable
 class ShowStore {
-    var shows: [Show] = [
-        Show(
-            artistName: "Arctic Monkeys",
-            venueName: "Madison Square Garden",
-            city: "New York",
-            status: .attended,
-            date: Date.now.addingTimeInterval(-120 * 86_400)
-        ),
-        Show(
-            artistName: "Phoebe Bridgers",
-            venueName: "Red Rocks Amphitheatre",
-            city: "Morrison",
-            status: .attended,
-            date: Date.now.addingTimeInterval(-30 * 86_400)
-        ),
-        Show(
-            artistName: "Fleet Foxes",
-            venueName: "The Fillmore",
-            city: "San Francisco",
-            status: .upcoming,
-            date: Date.now.addingTimeInterval(21 * 86_400)
-        )
-    ]
+    var shows: [Show] = []
+    let container: ModelContainer
+    let context: ModelContext
+
+    init(inMemory: Bool) {
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: inMemory)
+        container = try! ModelContainer(for: Show.self, configurations: configuration)
+        context = container.mainContext
+        fetchShows()
+    }
+
+    func fetchShows() {
+        let descriptor = FetchDescriptor(sortBy: [SortDescriptor(\Show.date)])
+        if let fetched = try? context.fetch(descriptor) {
+            shows = fetched
+        }
+    }
 
     func filteredShows(status: Show.Status) -> [Show] {
         shows.filter { show in
@@ -50,17 +45,46 @@ class ShowStore {
     }
 
     func add(show: Show) {
-        shows.append(show)
+        context.insert(show)
+        try? context.save()
+        fetchShows()
     }
 
     func update(show: Show) {
-        let index = shows.firstIndex { existing in
-            existing.id == show.id
-        }
-        if let index {
-            shows[index] = show
-        }
+        try? context.save()
+        fetchShows()
     }
 
-    static let preview = ShowStore()
+    static let preview = makePreview()
+
+    static func makePreview() -> ShowStore {
+        let store = ShowStore(inMemory: true)
+        let samples = [
+            Show(
+                artistName: "Arctic Monkeys",
+                venueName: "Madison Square Garden",
+                city: "New York",
+                status: .attended,
+                date: Date.now.addingTimeInterval(-120 * 86_400)
+            ),
+            Show(
+                artistName: "Phoebe Bridgers",
+                venueName: "Red Rocks Amphitheatre",
+                city: "Morrison",
+                status: .attended,
+                date: Date.now.addingTimeInterval(-30 * 86_400)
+            ),
+            Show(
+                artistName: "Fleet Foxes",
+                venueName: "The Fillmore",
+                city: "San Francisco",
+                status: .upcoming,
+                date: Date.now.addingTimeInterval(21 * 86_400)
+            )
+        ]
+        samples.forEach { show in
+            store.add(show: show)
+        }
+        return store
+    }
 }

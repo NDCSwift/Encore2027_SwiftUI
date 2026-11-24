@@ -10,18 +10,28 @@
     
 
 import Foundation
+import SwiftData
 
-struct Show: Identifiable, Hashable {
-    let id = UUID()
+@Model
+final class Show {
+    var id = UUID()
     var artistName: String
     var venueName: String
     var city: String
     var status: Status
     var date: Date
     var notes: String?
-    let createdAt = Date.now
+    var createdAt = Date.now
 
-    enum Status: String {
+    init(artistName: String, venueName: String, city: String, status: Status, date: Date) {
+        self.artistName = artistName
+        self.venueName = venueName
+        self.city = city
+        self.status = status
+        self.date = date
+    }
+
+    enum Status: String, Codable {
         case attended = "Attended"
         case upcoming = "Upcoming"
     }
