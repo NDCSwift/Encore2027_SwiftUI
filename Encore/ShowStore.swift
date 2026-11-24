@@ -13,7 +13,7 @@ import SwiftUI
 
 @Observable
 class ShowStore {
-    let shows: [Show] = [
+    var shows: [Show] = [
         Show(
             artistName: "Arctic Monkeys",
             venueName: "Madison Square Garden",
@@ -40,6 +40,25 @@ class ShowStore {
     func filteredShows(status: Show.Status) -> [Show] {
         shows.filter { show in
             show.status == status
+        }
+    }
+
+    func find(id: UUID) -> Show? {
+        shows.first { show in
+            show.id == id
+        }
+    }
+
+    func add(show: Show) {
+        shows.append(show)
+    }
+
+    func update(show: Show) {
+        let index = shows.firstIndex { existing in
+            existing.id == show.id
+        }
+        if let index {
+            shows[index] = show
         }
     }
 

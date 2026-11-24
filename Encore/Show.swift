@@ -18,6 +18,8 @@ struct Show: Identifiable, Hashable {
     var city: String
     var status: Status
     var date: Date
+    var notes: String?
+    let createdAt = Date.now
 
     enum Status: String {
         case attended = "Attended"

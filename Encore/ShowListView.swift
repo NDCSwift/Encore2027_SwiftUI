@@ -14,6 +14,7 @@ import SwiftUI
 struct ShowListView: View {
     let status: Show.Status
     @Environment(ShowStore.self) private var store
+    @State private var isShowingForm = false
 
     var body: some View {
         NavigationStack {
@@ -34,7 +35,15 @@ struct ShowListView: View {
             }
             .navigationTitle(status.rawValue)
             .navigationDestination(for: Show.self) { show in
-                ShowDetailView(show: show)
+                ShowDetailView(opened: show)
+            }
+            .toolbar {
+                Button("Add Show", systemImage: "plus") {
+                    isShowingForm = true
+                }
+            }
+            .sheet(isPresented: $isShowingForm) {
+                ShowFormView(show: nil, isPresented: $isShowingForm)
             }
         }
     }

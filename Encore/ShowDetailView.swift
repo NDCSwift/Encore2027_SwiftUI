@@ -12,7 +12,17 @@
 import SwiftUI
 
 struct ShowDetailView: View {
-    let show: Show
+    let opened: Show
+    @Environment(ShowStore.self) private var store
+    @State private var isEditing = false
+
+    var show: Show {
+        if let latest = store.find(id: opened.id) {
+            latest
+        } else {
+            opened
+        }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -28,10 +38,28 @@ struct ShowDetailView: View {
                 .font(.title3)
             Text(show.date, style: .date)
                 .foregroundStyle(.secondary)
+            if let notes = show.notes {
+                Text(notes)
+            }
             Spacer()
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
         .navigationTitle(show.artistName)
+        .toolbar {
+            Button("Edit") {
+                isEditing = true
+            }
+        }
+        .sheet(isPresented: $isEditing) {
+            ShowFormView(show: show, isPresented: $isEditing)
+        }
     }
+}
+
+#Preview {
+    NavigationStack {
+        ShowDetailView(opened: ShowStore.preview.shows[0])
+    }
+    .environment(ShowStore.preview)
 }
