@@ -23,6 +23,8 @@ final class Show {
     var notes: String?
     var rating = 0
     var createdAt = Date.now
+    var setlist: [String] = []
+    @Attribute(.externalStorage) var photo: Data?
 
     init(artistName: String, venueName: String, city: String, status: Status, date: Date) {
         self.artistName = artistName

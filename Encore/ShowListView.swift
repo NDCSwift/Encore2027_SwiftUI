@@ -21,6 +21,14 @@ struct ShowListView: View {
             List(store.filteredShows(status: status)) { show in
                 NavigationLink(value: show) {
                     VStack(alignment: .leading) {
+                        if let photo = show.photo, let image = UIImage(data: photo) {
+                            Image(uiImage: image)
+                                .resizable()
+                                .scaledToFill()
+                                .frame(minWidth: 0, maxWidth: .infinity)
+                                .frame(height: 120)
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                        }
                         Text(show.artistName)
                             .font(.headline)
                         Text("\(show.venueName), \(show.city)")

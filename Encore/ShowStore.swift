@@ -68,6 +68,18 @@ class ShowStore {
         fetchShows()
     }
 
+    func addSong(title: String, show: Show) {
+        show.setlist.append(title)
+        try? context.save()
+    }
+
+    func deleteSong(title: String, show: Show) {
+        if let index = show.setlist.firstIndex(of: title) {
+            show.setlist.remove(at: index)
+            try? context.save()
+        }
+    }
+
     static let preview = makePreview()
 
     static func makePreview() -> ShowStore {

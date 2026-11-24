@@ -10,6 +10,7 @@
     
 
 import SwiftUI
+import PhotosUI
 
 struct ShowFormView: View {
     let show: Show?
@@ -22,6 +23,8 @@ struct ShowFormView: View {
     @State private var date = Date.now
     @State private var status = Show.Status.upcoming
     @State private var notes = ""
+    @State private var photo: Data?
+    @State private var pickedItem: PhotosPickerItem?
 
     var isValid: Bool {
         !artistName.isEmpty && !venueName.isEmpty && !city.isEmpty
@@ -54,6 +57,15 @@ struct ShowFormView: View {
                 Section("Notes") {
                     TextField("Notes", text: $notes, axis: .vertical)
                 }
+                Section("Photo") {
+                    PhotosPicker("Choose Photo", selection: $pickedItem, matching: .images)
+                    if let photo, let image = UIImage(data: photo) {
+                        Image(uiImage: image)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(maxHeight: 200)
+                    }
+                }
             }
             .navigationTitle(title)
             .toolbar {
@@ -84,13 +96,19 @@ struct ShowFormView: View {
                     if let savedNotes = show.notes {
                         notes = savedNotes
                     }
+                    photo = show.photo
+                }
+            }
+            .task(id: pickedItem) {
+                if let pickedItem, let data = try? await pickedItem.loadTransferable(type: Data.self) {
+                    photo = data
                 }
             }
         }
     }
 
     func addNewShow() {
-        var newShow = Show(
+        let newShow = Show(
             artistName: artistName,
             venueName: venueName,
             city: city,
@@ -100,11 +118,12 @@ struct ShowFormView: View {
         if !notes.isEmpty {
             newShow.notes = notes
         }
+        newShow.photo = photo
         store.add(show: newShow)
     }
 
     func saveEdits(show: Show) {
-        var edited = show
+        let edited = show
         edited.artistName = artistName
         edited.venueName = venueName
         edited.city = city
@@ -114,6 +133,7 @@ struct ShowFormView: View {
         if !notes.isEmpty {
             edited.notes = notes
         }
+        edited.photo = photo
         store.update(show: edited)
     }
 }
