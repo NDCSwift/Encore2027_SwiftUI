@@ -34,6 +34,29 @@ final class Show {
         self.date = date
     }
 
+    var daysUntil: Int {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date.now)
+        let showDay = calendar.startOfDay(for: date)
+        let components = calendar.dateComponents([.day], from: today, to: showDay)
+        if let days = components.day {
+            return days
+        }
+        return 0
+    }
+
+    var countdown: String {
+        if daysUntil == 0 {
+            "Today"
+        } else if daysUntil == 1 {
+            "Tomorrow"
+        } else if daysUntil < 0 {
+            "Already happened"
+        } else {
+            "in \(daysUntil) days"
+        }
+    }
+
     enum Status: String, Codable {
         case attended = "Attended"
         case upcoming = "Upcoming"

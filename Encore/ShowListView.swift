@@ -15,10 +15,23 @@ struct ShowListView: View {
     let status: Show.Status
     @Environment(ShowStore.self) private var store
     @State private var isShowingForm = false
+    @State private var searchText = ""
+
+    var matchingShows: [Show] {
+        let shows = store.filteredShows(status: status)
+        if searchText.isEmpty {
+            return shows
+        }
+        return shows.filter { show in
+            show.artistName.localizedStandardContains(searchText)
+                || show.venueName.localizedStandardContains(searchText)
+                || show.city.localizedStandardContains(searchText)
+        }
+    }
 
     var body: some View {
         NavigationStack {
-            List(store.filteredShows(status: status)) { show in
+            List(matchingShows) { show in
                 NavigationLink(value: show) {
                     VStack(alignment: .leading) {
                         if let photo = show.photo, let image = UIImage(data: photo) {
@@ -35,6 +48,11 @@ struct ShowListView: View {
                             .foregroundStyle(.secondary)
                         Text(show.date, style: .date)
                             .font(.caption)
+                        if show.status == .upcoming {
+                            Text(show.countdown)
+                                .font(.caption)
+                                .bold()
+                        }
                         Text(show.status.rawValue)
                             .font(.caption)
                             .foregroundStyle(.tint)
@@ -47,6 +65,7 @@ struct ShowListView: View {
                 }
             }
             .navigationTitle(status.rawValue)
+            .searchable(text: $searchText)
             .navigationDestination(for: Show.self) { show in
                 ShowDetailView(opened: show)
             }
