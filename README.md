@@ -43,6 +43,8 @@ git diff chapter-07-complete -- Encore/
 Then open `Encore.xcodeproj` and press ⌘R. Checking out a tag puts git in "detached HEAD" mode. That's fine for
 reading and running. If you want to keep changes, start a branch first: `git switch -c my-encore`.
 
+Chapter 7 needs two photos on the simulator. Use your own, or the two in [`test-photos/`](test-photos/).
+
 Chapter 12 makes no code change (the team and bundle ID you pick are your own settings), so `chapter-12-complete` is
 the same code as `chapter-11-complete`.
 
